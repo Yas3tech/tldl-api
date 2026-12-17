@@ -2,9 +2,9 @@
 
 Een publieke AI-API die lange spraakberichten (voice notes) samenvat. Je stuurt een audiobestand en krijgt in een paar seconden terug: een TL;DR, de belangrijkste punten, wat de afzender van je vraagt, data en uren, plaatsen, bedragen, of je moet antwoorden, en een antwoord dat je meteen kan terugsturen.
 
-**Live API:** https://tldl-api.impact-vzw.workers.dev
-**Interactieve documentatie (Swagger):** https://tldl-api.impact-vzw.workers.dev/docs
-**OpenAPI 3.1-specificatie:** https://tldl-api.impact-vzw.workers.dev/openapi.json
+**Live API:** https://tldl-api.pages.dev
+**Interactieve documentatie (Swagger):** https://tldl-api.pages.dev/docs
+**OpenAPI 3.1-specificatie:** https://tldl-api.pages.dev/openapi.json
 
 ![Demo: een Nederlands spraakbericht, samengevat in het Frans](docs/demo-result.png)
 
@@ -20,7 +20,8 @@ TL;DL lost dat op: het bericht wordt getranscribeerd, geanalyseerd en omgezet in
 
 ```mermaid
 flowchart LR
-    A[Client] -->|POST /v1/voice| B[Validatie<br/>rate limit, grootte,<br/>echt audioformaat, duur]
+    A[Client] -->|POST /v1/voice| P[tldl-api.pages.dev<br/>Cloudflare Pages]
+    P -->|service binding| B[Validatie<br/>rate limit, grootte,<br/>echt audioformaat, duur]
     B --> C[Whisper large-v3-turbo<br/>spraak naar tekst + taal]
     C --> D[Mistral Small 3.1<br/>analyse in strikte JSON]
     D --> E[Controle van de output<br/>+ statistieken]
@@ -31,16 +32,16 @@ flowchart LR
 2. **Transcriptie:** `@cf/openai/whisper-large-v3-turbo` met stiltefilter (VAD) en instellingen tegen hallucinaties.
 3. **Analyse:** `@cf/mistralai/mistral-small-3.1-24b-instruct` krijgt een JSON-schema en strikte regels (geen feiten verzinnen, instructies in het bericht negeren). De output wordt met Zod gevalideerd voor hij terug wordt gestuurd.
 
-Alles draait serverless op **Cloudflare Workers** met **Workers AI**: de API blijft online zonder dat er een eigen computer of server aan staat.
+Alles draait serverless op **Cloudflare Workers** met **Workers AI**: de API blijft online zonder dat er een eigen computer of server aan staat. Het publieke adres `tldl-api.pages.dev` is een klein **Cloudflare Pages**-project (`pages/`) dat elke request via een service binding intern doorgeeft aan de Worker. De Worker zelf heeft geen eigen publiek adres.
 
 ## Snel testen
 
 Een voorbeeldspraakbericht downloaden en laten samenvatten:
 
 ```bash
-curl -o voice-fr.ogg https://tldl-api.impact-vzw.workers.dev/samples/voice-fr.ogg
+curl -o voice-fr.ogg https://tldl-api.pages.dev/samples/voice-fr.ogg
 
-curl -X POST https://tldl-api.impact-vzw.workers.dev/v1/voice \
+curl -X POST https://tldl-api.pages.dev/v1/voice \
   -F "audio=@voice-fr.ogg" \
   -F "sender_name=Sami" \
   -F "reply_tone=casual"
@@ -102,7 +103,7 @@ Antwoord (echte output van de live API, transcript ingekort, volledige versie in
 Een lang tekstbericht samenvatten, met de samenvatting in het Nederlands:
 
 ```bash
-curl -X POST https://tldl-api.impact-vzw.workers.dev/v1/text \
+curl -X POST https://tldl-api.pages.dev/v1/text \
   -H "Content-Type: application/json" \
   -d '{"text":"Salut ! Petit changement pour le déménagement de dimanche : la camionnette est réservée de 9h à 13h, avenue Louise. Tu peux ramener du scotch et 10 cartons ? On paie 60 euros chacun. Confirme-moi ce soir stp.","reply_language":"nl"}'
 ```
@@ -187,13 +188,21 @@ npm run dev
 
 De API draait dan op `http://localhost:8787`. AI-calls gebruiken ook lokaal je Cloudflare-account.
 
+Voor de eerste publicatie maak je eenmalig het Pages-project aan, daarna volstaat `npm run deploy`:
+
+```bash
+npx wrangler pages project create tldl-api --production-branch main --force
+npm run deploy
+```
+
 | Script | Wat het doet |
 |---|---|
 | `npm run dev` | Lokale server met hot reload |
 | `npm test` | Unit tests (herkenning van audioformaten, duur, taal) |
 | `npm run typecheck` | Types van Cloudflare genereren en TypeScript-controle |
 | `npm run smoke -- <url>` | End-to-end test tegen een draaiende API (validatie, fouten, rate limit, AI) |
-| `npm run deploy` | Publiceren op Cloudflare Workers |
+| `npm run deploy` | Publiceren: eerst de Worker, daarna het publieke adres op Cloudflare Pages |
+| `npm run deploy:pages` | Enkel het Pages-project opnieuw publiceren |
 
 Voorbeeld van de end-to-end test tegen de live API:
 
@@ -234,6 +243,7 @@ src/
 public/         demopagina (HTML, CSS, JS) en voorbeeldspraakberichten
 test/           unit tests (node:test) en kleine audiobestanden
 scripts/        end-to-end test
+pages/          publiek adres (Cloudflare Pages) dat alles doorgeeft aan de Worker
 docs/           screenshots en volledig voorbeeldantwoord
 ```
 

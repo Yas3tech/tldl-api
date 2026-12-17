@@ -1,0 +1,9 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "tldl-api",
+  "pages_build_output_dir": "./app",
+  "compatibility_date": "2026-12-01",
+  "services": [
+    { "binding": "API", "service": "tldl-api" }
+  ]
+}
