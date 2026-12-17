@@ -78,7 +78,7 @@ export const ResultSchema = z
       urgency: z.enum(["low", "medium", "high"]),
       language: z.string().openapi({ example: "fr" }),
       tone: z.enum(REPLY_TONES),
-      suggested: z.string().openapi({ example: "Je viens samedi, je ramène le ballon et je te donne les 5 € sur place 👍" }),
+      suggested: z.string().openapi({ example: "Je viens samedi, je ramène le ballon et je te donne les 5 € sur place." }),
     }),
     mood: z.string().openapi({ example: "enthousiaste" }),
     stats: z.object({

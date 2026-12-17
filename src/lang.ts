@@ -26,3 +26,20 @@ export function detectLanguage(text: string): string | null {
 export function isLanguageCode(value: string | null | undefined): value is string {
   return typeof value === "string" && /^[a-z]{2}$/.test(value);
 }
+
+const DUTCH_TIME_WORDS: [RegExp, string][] = [
+  [/\bvandaag[ -]?avond\b/gi, "vanavond"],
+  [/\bvandaag[ -]?ochtend\b/gi, "vanochtend"],
+  [/\bvandaag[ -]?middag\b/gi, "vanmiddag"],
+  [/\bmorgen[ -]ochtend\b/gi, "morgenochtend"],
+  [/\bmorgen[ -]middag\b/gi, "morgenmiddag"],
+  [/\bmorgen[ -]avond\b/gi, "morgenavond"],
+];
+
+export function polishDutch(text: string): string {
+  return DUTCH_TIME_WORDS.reduce(
+    (result, [pattern, word]) =>
+      result.replace(pattern, (match) => (match[0] === match[0].toUpperCase() ? word[0].toUpperCase() + word.slice(1) : word)),
+    text,
+  );
+}

@@ -53,4 +53,8 @@ export const TONE_STYLES: Record<ReplyTone, string> = {
   formal: "formal and professional",
 };
 
+export const LANGUAGE_HINTS: Record<string, string> = {
+  nl: "Write natural Belgian Dutch: one word for time expressions (ce soir / tonight = vanavond, never \"vandaag avond\"; vanochtend, vanmiddag, morgenochtend, morgenavond, donderdagavond), \"uitgesteld\" or \"verschoven\" for a moved deadline, and \"de\" or \"het\" as a native speaker would.",
+};
+
 export const READING_WORDS_PER_SECOND = 4;

@@ -59,6 +59,8 @@ function setupTabs() {
   });
 }
 
+const decimal = (value, digits) => value.toFixed(digits).replace(".", ",");
+
 const formatTime = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 function pickMimeType() {
@@ -68,14 +70,14 @@ function pickMimeType() {
 
 async function startRecording() {
   if (!navigator.mediaDevices || !window.MediaRecorder) {
-    setStatus("Recording is not supported in this browser. Use the Upload tab instead.", true);
+    setStatus("Opnemen werkt niet in deze browser. Gebruik het tabblad Uploaden.", true);
     return;
   }
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch {
-    setStatus("Microphone access was refused. Allow it in your browser, or use the Upload tab.", true);
+    setStatus("Geen toegang tot de microfoon. Sta het toe in je browser, of gebruik het tabblad Uploaden.", true);
     return;
   }
   const mimeType = pickMimeType();
@@ -91,16 +93,16 @@ async function startRecording() {
     audio.src = URL.createObjectURL(state.recorded);
     audio.hidden = false;
     $("#rec-btn").setAttribute("aria-pressed", "false");
-    $("#rec-label").textContent = "Record again";
-    setStatus(`Recorded ${formatTime((Date.now() - started) / 1000)}. Press Summarize.`);
+    $("#rec-label").textContent = "Opnieuw opnemen";
+    setStatus(`Opgenomen: ${formatTime((Date.now() - started) / 1000)}. Klik op Samenvatten.`);
   });
   recorder.start(1000);
   state.recorder = recorder;
   state.recorded = null;
   $("#rec-audio").hidden = true;
   $("#rec-btn").setAttribute("aria-pressed", "true");
-  $("#rec-label").textContent = "Stop recording";
-  setStatus("Recording… talk like in a real voice note.");
+  $("#rec-label").textContent = "Stop opname";
+  setStatus("Opname loopt… praat zoals in een echt spraakbericht.");
   state.timer = setInterval(() => {
     const elapsed = (Date.now() - started) / 1000;
     $("#rec-time").textContent = `${formatTime(elapsed)} / ${formatTime(MAX_RECORD_SECONDS)}`;
@@ -125,12 +127,12 @@ function setupUpload() {
   const accept = (file) => {
     if (!file) return;
     if (file.size > MAX_BYTES) {
-      setStatus(`This file is ${(file.size / 1024 / 1024).toFixed(1)} MB. The limit is 4 MB.`, true);
+      setStatus(`Dit bestand is ${decimal(file.size / 1024 / 1024, 1)} MB. De limiet is 4 MB.`, true);
       return;
     }
     state.uploaded = file;
     $("#file-name").textContent = `${file.name} · ${(file.size / 1024).toFixed(0)} KB`;
-    setStatus("File ready. Press Summarize.");
+    setStatus("Bestand klaar. Klik op Samenvatten.");
   };
   input.addEventListener("change", () => accept(input.files[0]));
   ["dragenter", "dragover"].forEach((name) =>
@@ -180,7 +182,7 @@ async function buildRequest() {
   const sender = $("#sender").value.trim();
   if (state.mode === "text") {
     const text = $("#text").value.trim();
-    if (text.length < 20) throw new Error("Write at least 20 characters.");
+    if (text.length < 20) throw new Error("Schrijf minstens 20 tekens.");
     return {
       url: "/v1/text",
       init: {
@@ -193,11 +195,11 @@ async function buildRequest() {
   let audio = null;
   let name = "voice-note";
   if (state.mode === "record") {
-    if (!state.recorded) throw new Error("Record a voice note first.");
+    if (!state.recorded) throw new Error("Neem eerst een spraakbericht op.");
     audio = state.recorded;
     name = audio.type.includes("mp4") ? "recording.m4a" : audio.type.includes("ogg") ? "recording.ogg" : "recording.webm";
   } else if (state.mode === "upload") {
-    if (!state.uploaded) throw new Error("Choose an audio file first.");
+    if (!state.uploaded) throw new Error("Kies eerst een audiobestand.");
     audio = state.uploaded;
     name = state.uploaded.name;
   } else {
@@ -223,7 +225,21 @@ function list(items) {
   return ul;
 }
 
-const LANGUAGE_LABELS = { fr: "French", nl: "Dutch", en: "English", de: "German", es: "Spanish", it: "Italian", pt: "Portuguese", ar: "Arabic", tr: "Turkish", pl: "Polish" };
+const LANGUAGE_LABELS = { fr: "Frans", nl: "Nederlands", en: "Engels", de: "Duits", es: "Spaans", it: "Italiaans", pt: "Portugees", ar: "Arabisch", tr: "Turks", pl: "Pools" };
+const URGENCY_LABELS = { low: "laag", medium: "gemiddeld", high: "hoog" };
+const ERROR_MESSAGES = {
+  validation_error: "Ongeldige invoer.",
+  bad_request: "Ongeldige request.",
+  payload_too_large: "Te groot: maximaal 4 MB audio of 48 KB tekst.",
+  unsupported_media_type: "Verkeerd soort request.",
+  unsupported_audio_format: "Dit is geen ondersteund audiobestand (ogg/opus, mp3, m4a, wav, webm, flac).",
+  audio_too_long: "Het spraakbericht is langer dan 5 minuten.",
+  no_speech_detected: "Er werd geen spraak gevonden in de opname.",
+  rate_limited: "Te veel requests na elkaar.",
+  ai_unavailable: "Het AI-model antwoordt nu niet. Probeer het opnieuw.",
+  daily_quota_reached: "Het gratis dagquotum voor AI is op. Probeer het morgen opnieuw.",
+  internal_error: "Er ging iets mis op de server.",
+};
 
 function render(data) {
   const saved = data.stats.time_saved_seconds;
@@ -237,22 +253,22 @@ function render(data) {
     if (className) li.className = className;
     badges.appendChild(li);
   };
-  badge(data.reply.needed ? "Reply needed" : "No reply needed", data.reply.needed ? "medium" : "ok");
-  badge(`Urgency: ${data.reply.urgency}`, data.reply.urgency);
+  badge(data.reply.needed ? "Antwoord nodig" : "Geen antwoord nodig", data.reply.needed ? "medium" : "ok");
+  badge(`Urgentie: ${URGENCY_LABELS[data.reply.urgency] || data.reply.urgency}`, data.reply.urgency);
   if (data.input.language) badge(LANGUAGE_LABELS[data.input.language] || data.input.language.toUpperCase());
   if (data.input.duration_seconds) badge(`${formatTime(data.input.duration_seconds)} audio`);
-  if (data.mood) badge(`Mood: ${data.mood}`);
+  if (data.mood) badge(`Stemming: ${data.mood}`);
 
   $("#r-tldr").textContent = data.summary.tldr;
 
   const grid = $("#r-grid");
   grid.textContent = "";
   const sections = [
-    ["What they ask you", data.summary.requests, "requests"],
-    ["Key points", data.summary.key_points, ""],
-    ["Dates & times", data.summary.dates_times, ""],
-    ["Places", data.summary.places, ""],
-    ["Amounts", data.summary.amounts, ""],
+    ["Wat ze van je vragen", data.summary.requests, "requests"],
+    ["Kernpunten", data.summary.key_points, ""],
+    ["Data en uren", data.summary.dates_times, ""],
+    ["Plaatsen", data.summary.places, ""],
+    ["Bedragen", data.summary.amounts, ""],
   ];
   sections.forEach(([title, items, className]) => {
     if (!items.length) return;
@@ -288,7 +304,7 @@ async function summarize() {
   const button = $("#go");
   button.disabled = true;
   const started = Date.now();
-  const tick = () => setStatus(`${state.mode === "text" ? "Reading" : "Listening and summarizing"}… ${Math.floor((Date.now() - started) / 1000)} s`, false, true);
+  const tick = () => setStatus(`${state.mode === "text" ? "Lezen en samenvatten" : "Luisteren en samenvatten"}… ${Math.floor((Date.now() - started) / 1000)} s`, false, true);
   tick();
   const ticker = setInterval(tick, 1000);
   try {
@@ -297,14 +313,14 @@ async function summarize() {
     if (!response.ok) {
       const retry = response.headers.get("retry-after");
       const details = data?.error?.details?.map((d) => `${d.field}: ${d.message}`).join(" · ");
-      const message = data?.error?.message || `Request failed (${response.status}).`;
-      setStatus(`${response.status} · ${message}${details ? ` (${details})` : ""}${retry && response.status === 429 ? ` Retry in ${retry} s.` : ""}`, true);
+      const message = ERROR_MESSAGES[data?.error?.code] || data?.error?.message || `Request mislukt (${response.status}).`;
+      setStatus(`${response.status} · ${message}${details ? ` (${details})` : ""}${retry && response.status === 429 ? ` Probeer opnieuw over ${retry} s.` : ""}`, true);
       return;
     }
-    setStatus(`Done in ${((Date.now() - started) / 1000).toFixed(1)} s.`);
+    setStatus(`Klaar in ${decimal((Date.now() - started) / 1000, 1)} s.`);
     render(data);
   } catch {
-    setStatus("Network error. Check your connection and try again.", true);
+    setStatus("Netwerkfout. Controleer je verbinding en probeer opnieuw.", true);
   } finally {
     clearInterval(ticker);
     state.busy = false;
@@ -317,10 +333,10 @@ function setupCopy() {
     try {
       await navigator.clipboard.writeText(text);
       const label = button.textContent;
-      button.textContent = "Copied";
+      button.textContent = "Gekopieerd";
       setTimeout(() => (button.textContent = label), 1400);
     } catch {
-      button.textContent = "Select and copy";
+      button.textContent = "Selecteer en kopieer";
     }
   };
   $("#copy-reply").addEventListener("click", (event) => copy(event.currentTarget, $("#r-reply").textContent));

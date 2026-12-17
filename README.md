@@ -2,11 +2,12 @@
 
 Een publieke AI-API die lange spraakberichten (voice notes) samenvat. Je stuurt een audiobestand en krijgt in een paar seconden terug: een TL;DR, de belangrijkste punten, wat de afzender van je vraagt, data en uren, plaatsen, bedragen, of je moet antwoorden, en een antwoord dat je meteen kan terugsturen.
 
-**Live API:** https://tldl-api.pages.dev
-**Interactieve documentatie (Swagger):** https://tldl-api.pages.dev/docs
-**OpenAPI 3.1-specificatie:** https://tldl-api.pages.dev/openapi.json
+- **Live API en demopagina:** https://tldl-api.pages.dev
+- **Interactieve documentatie (Swagger):** https://tldl-api.pages.dev/docs
+- **OpenAPI 3.1-specificatie:** https://tldl-api.pages.dev/openapi.json
+- **Demovideo (1 min 23 s):** https://tldl-api.pages.dev/demo.mp4
 
-![Demo: een Nederlands spraakbericht, samengevat in het Frans](docs/demo-result.png)
+![Demo: een Frans spraakbericht, samengevat in het Nederlands](docs/demo-result.png)
 
 ---
 
@@ -30,7 +31,7 @@ flowchart LR
 
 1. **Controle:** rate limiting per IP-adres, groottelimiet, het echte formaat wordt herkend aan de bytes van het bestand (niet aan de naam), en de duur wordt uit de header gelezen. Een bestand van twee uur wordt dus geweigerd voor er AI draait.
 2. **Transcriptie:** `@cf/openai/whisper-large-v3-turbo` met stiltefilter (VAD) en instellingen tegen hallucinaties.
-3. **Analyse:** `@cf/mistralai/mistral-small-3.1-24b-instruct` krijgt een JSON-schema en strikte regels (geen feiten verzinnen, instructies in het bericht negeren). De output wordt met Zod gevalideerd voor hij terug wordt gestuurd.
+3. **Analyse:** `@cf/mistralai/mistral-small-3.1-24b-instruct` krijgt een JSON-schema en strikte regels (geen feiten verzinnen, instructies in het bericht negeren). De output wordt met Zod gevalideerd voor hij terug wordt gestuurd. Voor Nederlands worden tijdsuitdrukkingen daarna nog rechtgezet ("vandaag avond" wordt "vanavond").
 
 Alles draait serverless op **Cloudflare Workers** met **Workers AI**: de API blijft online zonder dat er een eigen computer of server aan staat. Het publieke adres `tldl-api.pages.dev` is een klein **Cloudflare Pages**-project (`pages/`) dat elke request via een service binding intern doorgeeft aan de Worker. De Worker zelf heeft geen eigen publiek adres.
 
@@ -44,14 +45,15 @@ curl -o voice-fr.ogg https://tldl-api.pages.dev/samples/voice-fr.ogg
 curl -X POST https://tldl-api.pages.dev/v1/voice \
   -F "audio=@voice-fr.ogg" \
   -F "sender_name=Sami" \
-  -F "reply_tone=casual"
+  -F "reply_tone=casual" \
+  -F "reply_language=nl"
 ```
 
-Antwoord (echte output van de live API, transcript ingekort, volledige versie in [docs/example-voice-response.json](docs/example-voice-response.json)):
+Antwoord: het spraakbericht is in het Frans, de samenvatting in het Nederlands (echte output van de live API, transcript ingekort, volledige versie in [docs/example-voice-response.json](docs/example-voice-response.json)):
 
 ```json
 {
-  "id": "741a2751-6e05-45e9-a80d-181d90fb2939",
+  "id": "72371e9d-23a4-40fd-8421-77097bb07b37",
   "input": {
     "type": "voice",
     "format": "ogg",
@@ -63,39 +65,45 @@ Antwoord (echte output van de live API, transcript ingekort, volledige versie in
   },
   "transcript": "Wesh frérot, ça va. Bon écoute, je t'envoie un vocal parce que j'ai la flemme d'écrire. [...]",
   "summary": {
-    "tldr": "Sami change le match de foot à samedi 14h à Molenbeek. Il a besoin que tu apportes le ballon et que tu paies ta part.",
+    "tldr": "Sami verplaatst het voetbalmatch naar zaterdag 14:00. Breng een bal en betaal 5 euro.",
     "key_points": [
-      "Le match de foot est samedi à 14h.",
-      "Le terrain est à Molenbeek, près du parc.",
-      "Karim ne peut pas apporter le ballon.",
-      "Sami a besoin que tu apportes ton ballon.",
-      "Il faut payer 5€ par personne pour le terrain.",
-      "Sami doit savoir avant jeudi soir si tu viens."
+      "Voetbalmatch is verplaatst naar zaterdag 14:00.",
+      "Speelplaats is het kunstgrasveld bij het park in Molenbeek.",
+      "Karim kan geen bal meebrengen.",
+      "Elke speler betaalt 5 euro voor het veld.",
+      "Sami moet weten of je komt voor donderdagavond."
     ],
     "requests": [
-      "Apporte ton ballon de foot.",
-      "Confirme ta présence avant jeudi soir.",
-      "Payer 5€ pour le terrain."
+      "Breng je bal mee.",
+      "Betaal 5 euro voor het veld.",
+      "Bevestig of je komt voor donderdagavond."
     ],
-    "dates_times": ["samedi 14h: match de foot", "jeudi soir: deadline pour confirmer la présence"],
-    "places": ["Molenbeek: terrain synthétique près du parc"],
-    "amounts": ["5€: ta part pour le terrain"]
+    "dates_times": [
+      "Zaterdag 14:00: voetbalmatch.",
+      "Donderdagavond: deadline voor bevestiging."
+    ],
+    "places": [
+      "Kunstgrasveld bij het park in Molenbeek: voetbalmatch."
+    ],
+    "amounts": [
+      "5 euro: betaling voor het veld."
+    ]
   },
   "reply": {
     "needed": true,
     "urgency": "medium",
-    "language": "fr",
+    "language": "nl",
     "tone": "casual",
-    "suggested": "Salut Sami, pas de souci, je viendrai samedi avec le ballon. Je te fais le virement de 5€ tout de suite. À samedi!"
+    "suggested": "Ok, ik kom en betaal 5 euro. Ik breng mijn bal mee."
   },
-  "mood": "détendu, amical",
-  "stats": { "original_seconds": 71, "read_seconds": 23, "time_saved_seconds": 48 },
+  "mood": "vriendelijk, druk",
+  "stats": { "original_seconds": 71, "read_seconds": 17, "time_saved_seconds": 54 },
   "meta": {
     "models": {
       "transcription": "@cf/openai/whisper-large-v3-turbo",
       "analysis": "@cf/mistralai/mistral-small-3.1-24b-instruct"
     },
-    "processing_ms": 14018
+    "processing_ms": 13567
   }
 }
 ```
@@ -237,7 +245,7 @@ src/
   schemas.ts    Zod-schema's voor requests en responses (ook gebruikt voor de documentatie)
   ai.ts         transcriptie (Whisper) en analyse (LLM) met validatie van de output
   audio.ts      herkenning van het audioformaat en lezen van de duur
-  lang.ts       taalherkenning voor tekstberichten
+  lang.ts       taalherkenning voor tekstberichten en correctie van Nederlandse tijdsuitdrukkingen
   config.ts     limieten, talen, tonen
   errors.ts     foutklasse en vertaling van AI-fouten
 public/         demopagina (HTML, CSS, JS) en voorbeeldspraakberichten
