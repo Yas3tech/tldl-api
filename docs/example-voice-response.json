@@ -1,0 +1,59 @@
+{
+  "id": "741a2751-6e05-45e9-a80d-181d90fb2939",
+  "input": {
+    "type": "voice",
+    "format": "ogg",
+    "bytes": 202651,
+    "duration_seconds": 71,
+    "language": "fr",
+    "language_confidence": 1,
+    "words": 217
+  },
+  "transcript": "Wesh frérot, ça va. Bon écoute, je t'envoie un vocal parce que j'ai la flemme d'écrire. Alors voilà, tu sais, le match de foot avec les gars de l'école. Bon ben finalement c'est pas dimanche, c'est samedi. Samedi à 14h, au terrain synthétique à côté du parc, à Molenbeek. Tu vois lequel ? Celui où on a joué la dernière fois, là où il y a le snack juste à côté. Ah, et d'ailleurs le snack il a changé de patron, mais bref, c'est pas le sujet. Eux, donc samedi, 14h. Et le truc, c'est que Karim il peut plus ramener le ballon, parce qu'il l'a prêté à son cousin, enfin c'est une longue histoire. Donc est-ce que toi tu peux ramener ton ballon ? Celui que t'as eu pour ton anniversaire. Et aussi, on doit payer le terrain, c'est 40€ en tout, donc ça fait 5€ par personne. Tu peux me faire un virement, ou me donner en cash samedi, comme tu veux. Ah oui, et dis-moi avant jeudi soir si tu viens, parce que s'il n'y a pas assez de monde, je dois annuler la réservation. Voilà voilà. Euh, sinon tout va bien, j'ai réussi mon examen de réseau, enfin je crois, on verra. Allez, à plus. Et réponds-moi, hein, pas comme la dernière fois.",
+  "summary": {
+    "tldr": "Sami change le match de foot à samedi 14h à Molenbeek. Il a besoin que tu apportes le ballon et que tu paies ta part.",
+    "key_points": [
+      "Le match de foot est samedi à 14h.",
+      "Le terrain est à Molenbeek, près du parc.",
+      "Karim ne peut pas apporter le ballon.",
+      "Sami a besoin que tu apportes ton ballon.",
+      "Il faut payer 5€ par personne pour le terrain.",
+      "Sami doit savoir avant jeudi soir si tu viens."
+    ],
+    "requests": [
+      "Apporte ton ballon de foot.",
+      "Confirme ta présence avant jeudi soir.",
+      "Payer 5€ pour le terrain."
+    ],
+    "dates_times": [
+      "samedi 14h: match de foot",
+      "jeudi soir: deadline pour confirmer la présence"
+    ],
+    "places": [
+      "Molenbeek: terrain synthétique près du parc"
+    ],
+    "amounts": [
+      "5€: ta part pour le terrain"
+    ]
+  },
+  "reply": {
+    "needed": true,
+    "urgency": "medium",
+    "language": "fr",
+    "tone": "casual",
+    "suggested": "Salut Sami, pas de souci, je viendrai samedi avec le ballon. Je te fais le virement de 5€ tout de suite. À samedi!"
+  },
+  "mood": "détendu, amical",
+  "stats": {
+    "original_seconds": 71,
+    "read_seconds": 23,
+    "time_saved_seconds": 48
+  },
+  "meta": {
+    "models": {
+      "transcription": "@cf/openai/whisper-large-v3-turbo",
+      "analysis": "@cf/mistralai/mistral-small-3.1-24b-instruct"
+    },
+    "processing_ms": 14018
+  }
+}

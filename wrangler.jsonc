@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tldl-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "ai": { "binding": "AI", "remote": true },
+  "assets": { "directory": "./public" },
+  "ratelimits": [
+    { "name": "VOICE_LIMITER", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } },
+    { "name": "TEXT_LIMITER", "namespace_id": "4102", "simple": { "limit": 15, "period": 60 } }
+  ],
+  "vars": {
+    "STT_MODEL": "@cf/openai/whisper-large-v3-turbo",
+    "LLM_MODEL": "@cf/mistralai/mistral-small-3.1-24b-instruct"
+  }
+}

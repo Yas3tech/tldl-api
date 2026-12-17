@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TL;DL — Too Long; Didn't Listen · Voice note summarizer API</title>
+  <meta name="description" content="Free public AI API: send a long voice note, get a TL;DR, the requests, dates, places, amounts and a reply you can send back. Works in French, Dutch, English, Arabic and more.">
+  <meta property="og:title" content="TL;DL — Too Long; Didn't Listen">
+  <meta property="og:description" content="Send a 4-minute voice note, get the 10-second version.">
+  <meta name="theme-color" content="#14161b">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#try">Skip to the demo</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/" aria-label="TL;DL home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        TL;DL
+      </a>
+      <nav aria-label="Main">
+        <a href="#try">Try it</a>
+        <a href="#api">API</a>
+        <a href="/docs">Docs</a>
+        <a href="https://github.com/Yas3tech/tldl-api" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Public AI API · free · no key</p>
+          <h1>Too long;<br><span>didn’t listen.</span></h1>
+          <p class="lead">Someone sent you a 4-minute voice note again. Send it to TL;DL and get the 10-second version: what they want, when, where, how much, and a reply you can send back.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#try">Try it with your voice</a>
+            <a class="btn btn-ghost" href="/docs">Read the API docs</a>
+          </div>
+          <ul class="facts" aria-label="Key facts">
+            <li><strong>11</strong> reply languages</li>
+            <li><strong>6</strong> audio formats</li>
+            <li><strong>0</strong> data stored</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="bubble">
+            <span class="play"></span>
+            <span class="wave" data-bars="38"></span>
+            <span class="dur">3:34</span>
+          </div>
+          <div class="arrow">TL;DL</div>
+          <div class="card mini">
+            <p class="mini-label">TL;DR · saved 3 min 22 s</p>
+            <p class="mini-tldr">Football moved to <b>Saturday 14:00</b>. Bring your ball, pay <b>€5</b>, confirm before <b>Thursday</b>.</p>
+            <p class="mini-reply">“I'm in, I'll bring the ball and the €5 👍”</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="try" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Try it</h2>
+          <p>Record yourself, upload a voice note (WhatsApp .opus works), use a sample, or paste a long message.</p>
+        </div>
+
+        <div class="panel">
+          <div class="tabs" role="tablist" aria-label="Input type">
+            <button role="tab" id="tab-record" aria-controls="pane-record" aria-selected="true">Record</button>
+            <button role="tab" id="tab-upload" aria-controls="pane-upload" aria-selected="false" tabindex="-1">Upload</button>
+            <button role="tab" id="tab-sample" aria-controls="pane-sample" aria-selected="false" tabindex="-1">Samples</button>
+            <button role="tab" id="tab-text" aria-controls="pane-text" aria-selected="false" tabindex="-1">Text</button>
+          </div>
+
+          <div class="pane" id="pane-record" role="tabpanel" aria-labelledby="tab-record">
+            <div class="recorder">
+              <button class="rec-btn" id="rec-btn" type="button" aria-pressed="false">
+                <span class="rec-dot" aria-hidden="true"></span>
+                <span id="rec-label">Start recording</span>
+              </button>
+              <span class="rec-time" id="rec-time" aria-live="off">0:00 / 3:00</span>
+            </div>
+            <audio id="rec-audio" controls hidden></audio>
+            <p class="hint">Talk like you would in a voice note. Max 3 minutes. Your browser will ask for microphone access.</p>
+          </div>
+
+          <div class="pane" id="pane-upload" role="tabpanel" aria-labelledby="tab-upload" hidden>
+            <label class="drop" id="drop">
+              <input type="file" id="file" accept="audio/*,.opus,.ogg,.oga,.m4a,.mp3,.wav,.webm,.flac">
+              <span class="drop-title">Drop a voice note here or <u>browse</u></span>
+              <span class="drop-sub">ogg/opus, mp3, m4a, wav, webm, flac · max 4 MB · max 5 minutes</span>
+              <span class="drop-file" id="file-name"></span>
+            </label>
+          </div>
+
+          <div class="pane" id="pane-sample" role="tabpanel" aria-labelledby="tab-sample" hidden>
+            <div class="samples">
+              <button class="sample" type="button" data-sample="/samples/voice-fr.ogg" aria-pressed="true">
+                <span class="tag">FR</span>
+                <span><strong>Football on Saturday</strong><small>71 s · Brussels, very chatty</small></span>
+              </button>
+              <button class="sample" type="button" data-sample="/samples/voice-nl.ogg" aria-pressed="false">
+                <span class="tag">NL</span>
+                <span><strong>Group project deadline</strong><small>58 s · student voice note</small></span>
+              </button>
+            </div>
+            <audio id="sample-audio" controls preload="none" src="/samples/voice-fr.ogg"></audio>
+            <p class="hint">Samples are synthetic voices. Tip: pick the Dutch one and set the reply language to French.</p>
+          </div>
+
+          <div class="pane" id="pane-text" role="tabpanel" aria-labelledby="tab-text" hidden>
+            <label class="field-label" for="text">Long message</label>
+            <textarea id="text" rows="7" maxlength="8000" placeholder="Paste a long chat message or e-mail (20 to 8000 characters)…"></textarea>
+            <p class="hint"><span id="text-count">0</span> / 8000 characters</p>
+          </div>
+
+          <div class="options">
+            <label>
+              <span class="field-label">Reply language</span>
+              <select id="lang">
+                <option value="auto">Same as the message</option>
+                <option value="fr">Français</option>
+                <option value="nl">Nederlands</option>
+                <option value="en">English</option>
+                <option value="de">Deutsch</option>
+                <option value="es">Español</option>
+                <option value="it">Italiano</option>
+                <option value="pt">Português</option>
+                <option value="ar">العربية</option>
+                <option value="tr">Türkçe</option>
+                <option value="pl">Polski</option>
+              </select>
+            </label>
+            <label>
+              <span class="field-label">Reply tone</span>
+              <select id="tone">
+                <option value="casual">Casual</option>
+                <option value="neutral">Neutral</option>
+                <option value="formal">Formal</option>
+              </select>
+            </label>
+            <label>
+              <span class="field-label">Sender name <em>(optional)</em></span>
+              <input id="sender" type="text" maxlength="40" placeholder="e.g. Sami" autocomplete="off">
+            </label>
+            <button class="btn btn-primary go" id="go" type="button">Summarize</button>
+          </div>
+
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </div>
+
+        <article class="result" id="result" hidden aria-labelledby="r-title">
+          <div class="result-top">
+            <div class="saved">
+              <span class="saved-num" id="r-saved">0 s</span>
+              <span class="saved-label">of your life saved</span>
+            </div>
+            <ul class="badges" id="r-badges"></ul>
+          </div>
+          <h3 id="r-title" class="visually-hidden">Summary</h3>
+          <p class="tldr" id="r-tldr"></p>
+          <div class="grid" id="r-grid"></div>
+          <div class="reply">
+            <div class="reply-head">
+              <span class="field-label">Suggested reply</span>
+              <button class="btn btn-small" id="copy-reply" type="button">Copy</button>
+            </div>
+            <p id="r-reply"></p>
+          </div>
+          <details id="r-transcript-box">
+            <summary>Full transcript</summary>
+            <p id="r-transcript"></p>
+          </details>
+          <details>
+            <summary>Raw JSON response</summary>
+            <pre><code id="r-json"></code></pre>
+          </details>
+        </article>
+      </div>
+    </section>
+
+    <section class="section how">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>How it works</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-num">1</span>
+            <h3>Check</h3>
+            <p>Rate limit per IP, size limit, and the real audio format is detected from the file bytes, not from its name. The duration is read from the file header, so a 2-hour podcast is refused before any AI runs.</p>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <h3>Listen</h3>
+            <p><b>Whisper large-v3-turbo</b> transcribes the voice note and detects its language, with silence filtering to stop it from inventing sentences.</p>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <h3>Understand</h3>
+            <p><b>Mistral Small 3.1</b> turns the transcript into strict JSON: TL;DR, key points, requests, dates, places, amounts, urgency and a reply. The output is validated before it is sent back.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="api" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Use the API</h2>
+          <p>No account, no key. Base URL: <code class="inline" id="base-url">https://tldl-api.workers.dev</code></p>
+        </div>
+
+        <div class="code-grid">
+          <div class="code-card">
+            <div class="code-head"><span>Voice note</span><button class="btn btn-small" data-copy="curl-voice" type="button">Copy</button></div>
+<pre><code id="curl-voice">curl -X POST <span class="base">BASE</span>/v1/voice \
+  -F "audio=@voice-note.ogg" \
+  -F "reply_language=auto" \
+  -F "reply_tone=casual"</code></pre>
+          </div>
+          <div class="code-card">
+            <div class="code-head"><span>Long text</span><button class="btn btn-small" data-copy="curl-text" type="button">Copy</button></div>
+<pre><code id="curl-text">curl -X POST <span class="base">BASE</span>/v1/text \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Hey! The match moved to Saturday 14:00...","reply_language":"en"}'</code></pre>
+          </div>
+        </div>
+
+        <div class="tables">
+          <table>
+            <caption>Endpoints</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col">Path</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+              <tr><td><span class="m post">POST</span></td><td><code>/v1/voice</code></td><td>Summarize a voice note (multipart, field <code>audio</code>)</td></tr>
+              <tr><td><span class="m post">POST</span></td><td><code>/v1/text</code></td><td>Summarize a long text message (JSON)</td></tr>
+              <tr><td><span class="m get">GET</span></td><td><code>/v1/meta</code></td><td>Languages, formats, limits, models</td></tr>
+              <tr><td><span class="m get">GET</span></td><td><code>/health</code></td><td>Health check</td></tr>
+              <tr><td><span class="m get">GET</span></td><td><code>/docs</code> · <code>/openapi.json</code></td><td>Interactive docs and OpenAPI 3.1 spec</td></tr>
+            </tbody>
+          </table>
+          <table>
+            <caption>Errors</caption>
+            <thead><tr><th scope="col">Status</th><th scope="col">Code</th><th scope="col">When</th></tr></thead>
+            <tbody>
+              <tr><td>400</td><td><code>validation_error</code></td><td>Missing or invalid field (details per field)</td></tr>
+              <tr><td>413</td><td><code>payload_too_large</code></td><td>Audio over 4 MB or JSON over 48 KB</td></tr>
+              <tr><td>415</td><td><code>unsupported_audio_format</code></td><td>Not a real audio file / wrong Content-Type</td></tr>
+              <tr><td>422</td><td><code>audio_too_long</code></td><td>Longer than 5 minutes, or no speech</td></tr>
+              <tr><td>429</td><td><code>rate_limited</code></td><td>Over 5 voice / 15 text requests per minute per IP</td></tr>
+              <tr><td>503</td><td><code>daily_quota_reached</code></td><td>Free daily AI quota used, retry after 00:00 UTC</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="privacy">
+          <h3>Privacy</h3>
+          <p>Audio and text are processed in memory and forgotten. Nothing is written to a database and no content is logged, only the method, path, status and duration of each request. The transcription model runs with zero data retention on Cloudflare Workers AI.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>TL;DL API · open source (MIT) · made in Brussels</span>
+      <span><a href="https://github.com/Yas3tech/tldl-api" rel="noopener">github.com/Yas3tech/tldl-api</a></span>
+    </div>
+  </footer>
+</body>
+</html>
